@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+### Figma Design keyboard shortcuts
+
+- **Changed defaults**. `A` now selects Frame alongside `F`. Use `Shift+L`
+  for Arrow and `Mod+Shift+L` to lock or unlock the selection.
+- Hold Space to pan or `Z` to zoom. Use `Shift+0/1/2` to reset, fit the page
+  or fit the selection. Existing `Mod+0/1/2` bindings still work.
+- Navigate layers, frame a selection, fit or remove frames, adjust opacity,
+  transfer styles, place media and copy a 2× PNG from the keyboard.
+- Open the [shortcut reference](docs/UI.md#keyboard-shortcuts) in the editor
+  with `Ctrl+Shift+?` on both Mac and Windows.
+
 ## 4.17.0
 
 ### Breaking: a label's line box is `round(fontSize × 1.35)`, as it is in tldraw

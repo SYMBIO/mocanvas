@@ -1,4 +1,5 @@
 import { track, useEditor } from "@mocanvas/editor"
+import { fitFrameToContent, removeFrame } from "../interaction/frames"
 import { useCanApplySelectionAction, useHasLockedShapes, useReadonly } from "./ui-actions"
 import { useDialogs } from "./ui-dialogs"
 import {
@@ -75,7 +76,7 @@ export function CopyAsMenuGroup() {
     <TldrawUiMenuSubmenu id="copy-as" label="Copy as" disabled={!enabled}>
       <TldrawUiMenuGroup id="copy-as-group">
         {COPY_FORMATS.map((format) => (
-          <TldrawUiMenuItem key={format} id={`copy-as-${format}`} label={format.toUpperCase()} onSelect={() => void copyAs(editor, format)} />
+          <TldrawUiMenuItem key={format} id={`copy-as-${format}`} label={format.toUpperCase()} {...(format === "png" ? { kbd: "mod+shift+c" } : {})} onSelect={() => void copyAs(editor, format, undefined, format === "png" ? { scale: 2 } : {})} />
         ))}
       </TldrawUiMenuGroup>
     </TldrawUiMenuSubmenu>
@@ -366,12 +367,9 @@ export const FitFrameToContentMenuItem = track(function FitFrameToContentMenuIte
     <TldrawUiMenuItem
       id="fit-frame-to-content"
       label="Fit to content"
-      onSelect={() => {
-        const bounds = editor.getShapesPageBounds(children)
-        if (!bounds) return
-        editor.markHistoryStoppingPoint("fit frame to content")
-        editor.updateShape({ id: shape.id, type: shape.type, x: bounds.minX, y: bounds.minY, props: { w: bounds.width, h: bounds.height } } as never)
-      }}
+      kbd="mod+alt+shift+r"
+      disabled={editor.getIsReadonly() || editor.isShapeOrAncestorLocked(shape)}
+      onSelect={() => fitFrameToContent(editor, shape.id, { padding: 0 })}
     />
   )
 })
@@ -385,12 +383,9 @@ export const RemoveFrameMenuItem = track(function RemoveFrameMenuItem() {
     <TldrawUiMenuItem
       id="remove-frame"
       label="Remove frame"
-      onSelect={() => {
-        const children = editor.getSortedChildIdsForParent(shape.id)
-        editor.markHistoryStoppingPoint("remove frame")
-        if (children.length > 0) editor.reparentShapes(children, shape.parentId)
-        editor.deleteShapes([shape.id])
-      }}
+      kbd="mod+shift+g"
+      disabled={editor.getIsReadonly() || editor.isShapeOrAncestorLocked(shape)}
+      onSelect={() => removeFrame(editor, [shape.id])}
     />
   )
 })
@@ -798,9 +793,10 @@ export function KeyboardShortcutsMenuItem() {
     <TldrawUiMenuItem
       id="keyboard-shortcuts"
       label="Keyboard shortcuts"
+      kbd="control+shift+/"
       onSelect={() => {
         void import("./panel-shortcuts").then(({ KeyboardShortcutsDialogContents }) => {
-          addDialog({ component: KeyboardShortcutsDialogContents })
+          addDialog({ id: "keyboard-shortcuts", component: KeyboardShortcutsDialogContents })
         })
       }}
     />

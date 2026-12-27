@@ -104,7 +104,13 @@ export function TldrawUiMenuItem({ id, label, icon, kbd, title, disabled, isSele
       return (
         <div className="mocanvas-shortcut-row" data-item={id}>
           <span className="mocanvas-shortcut-label">{text ?? id}</span>
-          {kbd ? <TldrawUiKbd>{kbd}</TldrawUiKbd> : null}
+          {kbd?.includes(",") && !kbd.includes("+") ? (
+            <span className="mocanvas-shortcut-alternatives">
+              {kbd.split(",").map((key, index) => (
+                <span key={key}>{index > 0 ? " / " : null}<TldrawUiKbd>{key}</TldrawUiKbd></span>
+              ))}
+            </span>
+          ) : kbd ? <TldrawUiKbd>{kbd}</TldrawUiKbd> : null}
         </div>
       )
     case "small-icons":

@@ -1,4 +1,5 @@
 import { createContext, useContext, useRef, type CSSProperties, type ReactNode, type Ref } from "react"
+import { kbdToKeys } from "./ui-kbd"
 import { TldrawUiOrientationProvider, useTldrawUiOrientation } from "./ui-orientation"
 
 /**
@@ -66,6 +67,7 @@ export interface TLUiToolbarButtonProps {
   isActive?: boolean
   disabled?: boolean
   title?: string
+  kbd?: string
   "aria-label"?: string
   /** The tool the button selects, published as `data-tool` for tests and apps. */
   "data-tool"?: string
@@ -76,7 +78,7 @@ export interface TLUiToolbarButtonProps {
 }
 
 /** A button inside a {@link TldrawUiToolbar}. */
-export function TldrawUiToolbarButton({ type = "icon", isActive, disabled, title, className, ref, onClick, children, ...rest }: TLUiToolbarButtonProps) {
+export function TldrawUiToolbarButton({ type = "icon", isActive, disabled, title, kbd, className, ref, onClick, children, ...rest }: TLUiToolbarButtonProps) {
   const label = rest["aria-label"] ?? title
   const tool = rest["data-tool"]
   return (
@@ -86,6 +88,7 @@ export function TldrawUiToolbarButton({ type = "icon", isActive, disabled, title
       className={["mocanvas-btn", `mocanvas-btn--${type}`, className].filter(Boolean).join(" ")}
       disabled={disabled}
       {...(tool ? { "data-tool": tool } : {})}
+      {...(kbd ? { "data-shortcut": kbdToKeys(kbd).join(" ") } : {})}
       {...(label ? { "aria-label": label, "data-tooltip": title ?? label } : {})}
       {...(isActive === undefined ? {} : { "aria-pressed": isActive })}
       onClick={onClick}

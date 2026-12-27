@@ -35,10 +35,11 @@ export interface ToolbarItem {
 export const TOOLBAR_GROUPS: readonly (readonly ToolbarItem[])[] = [
   [
     { id: "select", tool: "select", icon: "select", label: "Select", shortcut: "V", kbd: "v", readonlyOk: true },
+    { id: "zoom", tool: "zoom", icon: "zoom-in", label: "Zoom", readonlyOk: true },
     { id: "hand", tool: "hand", icon: "hand", label: "Hand", shortcut: "H", kbd: "h", readonlyOk: true },
   ],
   [
-    { id: "draw", tool: "draw", icon: "draw", label: "Draw", shortcut: "D", kbd: "d,p,b" },
+    { id: "draw", tool: "draw", icon: "draw", label: "Draw", shortcut: "Shift+P", kbd: "shift+p,d,p,b" },
     { id: "highlight", tool: "highlight", icon: "highlight", label: "Highlight", shortcut: "I", kbd: "i" },
     { id: "eraser", tool: "eraser", icon: "eraser", label: "Eraser", shortcut: "E", kbd: "e" },
     { id: "laser", tool: "laser", icon: "laser", label: "Laser", shortcut: "K", kbd: "k", readonlyOk: true },
@@ -53,9 +54,9 @@ export const TOOLBAR_GROUPS: readonly (readonly ToolbarItem[])[] = [
   [
     { id: "text", tool: "text", icon: "text", label: "Text", shortcut: "T", kbd: "t" },
     { id: "note", tool: "note", icon: "note", label: "Note", shortcut: "N", kbd: "n" },
-    { id: "arrow", tool: "arrow", icon: "arrow", label: "Arrow", shortcut: "A", kbd: "a", optional: true },
+    { id: "arrow", tool: "arrow", icon: "arrow", label: "Arrow", shortcut: "Shift+L", kbd: "shift+l", optional: true },
     { id: "line", tool: "line", icon: "line", label: "Line", shortcut: "L", kbd: "l", optional: true },
-    { id: "frame", tool: "frame", icon: "frame", label: "Frame", shortcut: "F", kbd: "f", optional: true },
+    { id: "frame", tool: "frame", icon: "frame", label: "Frame", shortcut: "F", kbd: "f,a", optional: true },
   ],
 ]
 

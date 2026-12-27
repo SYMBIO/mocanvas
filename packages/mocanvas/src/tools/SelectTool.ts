@@ -144,7 +144,9 @@ class Idle extends StateNode {
     switch (info.key) {
       case "Delete":
       case "Backspace": {
-        const ids = editor.getSelectedShapeIds()
+        // The accelerator variant removes a container but keeps its contents.
+        if (info.metaKey || info.ctrlKey || info.altKey || editor.getIsReadonly() || !editor.user.getAreKeyboardShortcutsEnabled()) return
+        const ids = editor.getSelectedShapeIds().filter((id) => !editor.isShapeOrAncestorLocked(id))
         if (ids.length) {
           editor.markHistoryStoppingPoint("delete")
           editor.deleteShapes(ids)
@@ -155,7 +157,8 @@ class Idle extends StateNode {
       case "ArrowRight":
       case "ArrowUp":
       case "ArrowDown": {
-        const ids = editor.getSelectedShapeIds()
+        if (editor.getIsReadonly() || !editor.user.getAreKeyboardShortcutsEnabled()) return
+        const ids = editor.getSelectedShapeIds().filter((id) => !editor.isShapeOrAncestorLocked(id))
         if (!ids.length) return
         const step = info.shiftKey ? 10 : 1
         const d = new Vec(

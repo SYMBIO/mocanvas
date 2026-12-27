@@ -6,6 +6,7 @@ import {
   type TLUiToolItem,
   type TLUiToolsContextType,
 } from "@mocanvas/editor"
+import { isApplePlatform } from "./ui-kbd"
 import { MORE_GEO_KINDS, TOOLBAR_GROUPS, type ToolbarItem } from "./toolbar-config"
 
 /**
@@ -35,6 +36,7 @@ function toolItem(editor: Editor, item: ToolbarItem): TLUiToolItem {
     ...(item.readonlyOk === undefined ? {} : { readonlyOk: item.readonlyOk }),
     ...(item.geo === undefined ? {} : { meta: { geo: item.geo } }),
     onSelect: () => {
+      if (editor.hasTool?.(item.tool) === false) return
       if (item.geo === undefined) {
         editor.setCurrentTool(item.tool)
         return
@@ -86,6 +88,8 @@ export function buildDefaultToolItems(editor: Editor): TLUiToolsContextType {
  */
 export function buildDefaultActionItems(editor: Editor): TLUiActionsContextType {
   const selected = () => editor.getSelectedShapeIds()
+  // Ctrl+Alt+V pastes properties on Windows. Distribution uses the extra Shift there.
+  const layoutKey = isApplePlatform() ? "control+alt+" : "mod+alt+shift+"
 
   const item = (
     id: string,
@@ -94,17 +98,25 @@ export function buildDefaultActionItems(editor: Editor): TLUiActionsContextType 
     extra: Partial<Omit<TLUiActionItem, "id" | "label" | "onSelect">> = {},
   ): TLUiActionItem => ({ id, label, onSelect, ...extra })
 
+  // Keep each arrangement command separate from the previous edit in Undo.
+  const arrange = (id: string, label: string, run: () => void, extra?: Parameters<typeof item>[3]) =>
+    item(id, label, () => {
+      if (!selected().length) return
+      editor.markHistoryStoppingPoint(id)
+      run()
+    }, extra)
+
   const items: TLUiActionItem[] = [
     // ---- history ----------------------------------------------------------
     item("undo", "Undo", () => void editor.undo(), { icon: "undo", kbd: "mod+z" }),
     item("redo", "Redo", () => void editor.redo(), { icon: "redo", kbd: "mod+shift+z" }),
 
     // ---- camera -----------------------------------------------------------
-    item("zoom-in", "Zoom in", () => void editor.zoomIn(), { icon: "zoom-in", kbd: "mod+=", readonlyOk: true }),
-    item("zoom-out", "Zoom out", () => void editor.zoomOut(), { icon: "zoom-out", kbd: "mod+-", readonlyOk: true }),
-    item("reset-zoom", "Reset zoom", () => void editor.resetZoom(), { icon: "zoom-fit", kbd: "mod+0", readonlyOk: true }),
-    item("zoom-to-fit", "Zoom to fit", () => void editor.zoomToFit(), { icon: "zoom-fit", kbd: "mod+1", readonlyOk: true }),
-    item("zoom-to-selection", "Zoom to selection", () => void editor.zoomToSelection(), { icon: "zoom-fit", kbd: "mod+2", readonlyOk: true }),
+    item("zoom-in", "Zoom in", () => void editor.zoomIn(), { icon: "zoom-in", kbd: "+", readonlyOk: true }),
+    item("zoom-out", "Zoom out", () => void editor.zoomOut(), { icon: "zoom-out", kbd: "-", readonlyOk: true }),
+    item("reset-zoom", "Reset zoom", () => void editor.resetZoom(), { icon: "zoom-fit", kbd: "shift+0", readonlyOk: true }),
+    item("zoom-to-fit", "Zoom to fit", () => void editor.zoomToFit(), { icon: "zoom-fit", kbd: "shift+1", readonlyOk: true }),
+    item("zoom-to-selection", "Zoom to selection", () => void editor.zoomToSelection({ targetZoom: editor.options.zoomMax }), { icon: "zoom-fit", kbd: "shift+2", readonlyOk: true }),
 
     // ---- selection --------------------------------------------------------
     item("select-all", "Select all", () => void editor.selectAll(), { kbd: "mod+a", readonlyOk: true }),
@@ -113,7 +125,7 @@ export function buildDefaultActionItems(editor: Editor): TLUiActionsContextType 
     item("duplicate", "Duplicate", () => void editor.duplicateShapes(selected()), { icon: "duplicate", kbd: "mod+d" }),
     item("group", "Group", () => void editor.groupShapes(selected()), { icon: "group", kbd: "mod+g" }),
     item("ungroup", "Ungroup", () => void editor.ungroupShapes(selected()), { icon: "ungroup", kbd: "mod+shift+g" }),
-    item("toggle-lock", "Toggle lock", () => void editor.toggleLock(selected()), { icon: "lock", kbd: "shift+l" }),
+    item("toggle-lock", "Toggle lock", () => void editor.toggleLock(selected()), { icon: "lock", kbd: "mod+shift+l" }),
     item("unlock-all", "Unlock all", () => {
       const locked = editor.getCurrentPageShapes().filter((shape) => shape.isLocked)
       if (locked.length > 0) editor.toggleLock(locked.map((shape) => shape.id))
@@ -122,31 +134,31 @@ export function buildDefaultActionItems(editor: Editor): TLUiActionsContextType 
     item("rotate-ccw", "Rotate counter-clockwise", () => void editor.rotateShapesBy(selected(), -Math.PI / 2)),
 
     // ---- ordering ---------------------------------------------------------
-    item("bring-to-front", "Bring to front", () => void editor.bringToFront(selected()), { kbd: "]" }),
-    item("bring-forward", "Bring forward", () => void editor.bringForward(selected()), { icon: "bring-forward", kbd: "mod+]" }),
-    item("send-backward", "Send backward", () => void editor.sendBackward(selected()), { icon: "send-backward", kbd: "mod+[" }),
-    item("send-to-back", "Send to back", () => void editor.sendToBack(selected()), { kbd: "[" }),
+    arrange("bring-to-front", "Bring to front", () => void editor.bringToFront(selected()), { kbd: "]" }),
+    arrange("bring-forward", "Bring forward", () => void editor.bringForward(selected()), { icon: "bring-forward", kbd: "mod+]" }),
+    arrange("send-backward", "Send backward", () => void editor.sendBackward(selected()), { icon: "send-backward", kbd: "mod+[" }),
+    arrange("send-to-back", "Send to back", () => void editor.sendToBack(selected()), { kbd: "[" }),
 
     // ---- align / distribute / stack / stretch -----------------------------
-    item("align-left", "Align left", () => void editor.alignShapes(selected(), "left"), { icon: "align-left", kbd: "alt+a" }),
-    item("align-center-horizontal", "Align centre horizontally", () => void editor.alignShapes(selected(), "center-horizontal"), { icon: "align-center-horizontal", kbd: "alt+h" }),
-    item("align-right", "Align right", () => void editor.alignShapes(selected(), "right"), { icon: "align-right", kbd: "alt+d" }),
-    item("align-top", "Align top", () => void editor.alignShapes(selected(), "top"), { icon: "valign-top", kbd: "alt+w" }),
-    item("align-center-vertical", "Align centre vertically", () => void editor.alignShapes(selected(), "center-vertical"), { icon: "valign-middle", kbd: "alt+v" }),
-    item("align-bottom", "Align bottom", () => void editor.alignShapes(selected(), "bottom"), { icon: "valign-bottom", kbd: "alt+s" }),
-    item("distribute-horizontal", "Distribute horizontally", () => void editor.distributeShapes(selected(), "horizontal"), { kbd: "alt+shift+h" }),
-    item("distribute-vertical", "Distribute vertically", () => void editor.distributeShapes(selected(), "vertical"), { kbd: "alt+shift+v" }),
-    item("stack-horizontal", "Stack horizontally", () => void editor.stackShapes(selected(), "horizontal")),
-    item("stack-vertical", "Stack vertically", () => void editor.stackShapes(selected(), "vertical")),
-    item("stretch-horizontal", "Stretch horizontally", () => void editor.stretchShapes(selected(), "horizontal")),
-    item("stretch-vertical", "Stretch vertically", () => void editor.stretchShapes(selected(), "vertical")),
-    item("flip-horizontal", "Flip horizontally", () => void editor.flipShapes(selected(), "horizontal"), { kbd: "shift+h" }),
-    item("flip-vertical", "Flip vertically", () => void editor.flipShapes(selected(), "vertical"), { kbd: "shift+v" }),
-    item("pack", "Pack", () => void editor.packShapes(selected())),
+    arrange("align-left", "Align left", () => void editor.alignShapes(selected(), "left"), { icon: "align-left", kbd: "alt+a" }),
+    arrange("align-center-horizontal", "Align centre horizontally", () => void editor.alignShapes(selected(), "center-horizontal"), { icon: "align-center-horizontal", kbd: "alt+h" }),
+    arrange("align-right", "Align right", () => void editor.alignShapes(selected(), "right"), { icon: "align-right", kbd: "alt+d" }),
+    arrange("align-top", "Align top", () => void editor.alignShapes(selected(), "top"), { icon: "valign-top", kbd: "alt+w" }),
+    arrange("align-center-vertical", "Align centre vertically", () => void editor.alignShapes(selected(), "center-vertical"), { icon: "valign-middle", kbd: "alt+v" }),
+    arrange("align-bottom", "Align bottom", () => void editor.alignShapes(selected(), "bottom"), { icon: "valign-bottom", kbd: "alt+s" }),
+    arrange("distribute-horizontal", "Distribute horizontally", () => void editor.distributeShapes(selected(), "horizontal"), { kbd: layoutKey + "h,alt+shift+h" }),
+    arrange("distribute-vertical", "Distribute vertically", () => void editor.distributeShapes(selected(), "vertical"), { kbd: layoutKey + "v,alt+shift+v" }),
+    arrange("stack-horizontal", "Stack horizontally", () => void editor.stackShapes(selected(), "horizontal")),
+    arrange("stack-vertical", "Stack vertically", () => void editor.stackShapes(selected(), "vertical")),
+    arrange("stretch-horizontal", "Stretch horizontally", () => void editor.stretchShapes(selected(), "horizontal")),
+    arrange("stretch-vertical", "Stretch vertically", () => void editor.stretchShapes(selected(), "vertical")),
+    arrange("flip-horizontal", "Flip horizontally", () => void editor.flipShapes(selected(), "horizontal"), { kbd: "shift+h" }),
+    arrange("flip-vertical", "Flip vertically", () => void editor.flipShapes(selected(), "vertical"), { kbd: "shift+v" }),
+    arrange("pack", "Pack", () => void editor.packShapes(selected()), { kbd: layoutKey + "t" }),
 
     // ---- modes ------------------------------------------------------------
-    item("toggle-grid", "Show grid", () => editor.updateInstanceState({ isGridMode: !editor.getInstanceState().isGridMode }), { kbd: "mod+'", readonlyOk: true }),
-    item("toggle-focus-mode", "Focus mode", () => editor.updateInstanceState({ isFocusMode: !editor.getInstanceState().isFocusMode }), { kbd: "mod+.", readonlyOk: true }),
+    item("toggle-grid", "Show grid", () => editor.updateInstanceState({ isGridMode: !editor.getInstanceState().isGridMode }), { kbd: "shift+'", readonlyOk: true }),
+    item("toggle-focus-mode", "Focus mode", () => editor.updateInstanceState({ isFocusMode: !editor.getInstanceState().isFocusMode }), { kbd: "mod+\\", readonlyOk: true }),
     item("toggle-debug-mode", "Debug mode", () => editor.updateInstanceState({ isDebugMode: !editor.getInstanceState().isDebugMode }), { readonlyOk: true }),
     item("toggle-tool-lock", "Tool lock", () => editor.updateInstanceState({ isToolLocked: !editor.getInstanceState().isToolLocked }), { kbd: "q" }),
     item("toggle-transparent", "Transparent background", () => editor.updateInstanceState({ exportBackground: !editor.getInstanceState().exportBackground }), { readonlyOk: true }),

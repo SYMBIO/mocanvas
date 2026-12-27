@@ -1,6 +1,7 @@
 import { stopEventPropagation, type TLUiEventSource, type TLUiToolItem } from "@mocanvas/editor"
 import { Children, useEffect, useRef, useState, type ReactNode } from "react"
 import { Icon, ICONS, type IconName } from "./icons"
+import { kbdToKeys } from "./ui-kbd"
 import { Popover } from "./overlays"
 import "./ui.css"
 
@@ -155,7 +156,7 @@ export function MocanvasUiMenuItem({ id, label, icon, kbd, disabled, isSelected,
   )
 }
 
-/** The first of a `kbd` list's alternatives, upper-cased for display. */
+/** The first of a `kbd` list's alternatives, formatted for this platform. */
 function kbdLabel(kbd: string): string {
-  return (kbd.split(",")[0] ?? "").trim().toUpperCase()
+  return kbdToKeys(kbd).join(" ")
 }

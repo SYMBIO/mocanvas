@@ -193,13 +193,13 @@ export const ZoomBar = track(function ZoomBar() {
         className="mocanvas-btn mocanvas-btn--wide"
         aria-label={`Reset zoom, currently ${zoom}%`}
         data-tooltip="Reset zoom"
-        data-shortcut={`${MOD_KEY}0`}
+        data-shortcut="⇧0"
         onClick={() => editor.resetZoom()}
       >
         {zoom}%
       </button>
       <UiButton icon="zoom-in" label="Zoom in" shortcut={`${MOD_KEY}+`} onClick={() => editor.zoomIn()} />
-      <UiButton icon="zoom-fit" label="Zoom to fit" shortcut={`${MOD_KEY}1`} onClick={() => editor.zoomToFit()} />
+      <UiButton icon="zoom-fit" label="Zoom to fit" shortcut="⇧1" onClick={() => editor.zoomToFit()} />
       <span className="mocanvas-divider" aria-hidden="true" />
       <UiButton icon="undo" label="Undo" shortcut={`${MOD_KEY}Z`} disabled={!editor.getCanUndo()} onClick={() => editor.undo()} />
       <UiButton icon="redo" label="Redo" shortcut={`${MOD_KEY}⇧Z`} disabled={!editor.getCanRedo()} onClick={() => editor.redo()} />

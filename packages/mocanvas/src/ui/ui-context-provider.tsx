@@ -1,3 +1,4 @@
+import { insertMedia } from "./insert-media"
 import { MocanvasUiProvider, useEditor, useMaybeEditor, type TLUiOverrides, type TLUiTranslations } from "@mocanvas/editor"
 import { useMemo, type ReactNode } from "react"
 import { buildDefaultActionItems, buildDefaultToolItems } from "./tools-context"
@@ -109,24 +110,7 @@ export function useDefaultHelpers() {
       clearDialogs,
       announce,
       msg,
-      /** Open the editor's file picker and drop what is chosen onto the page. */
-      insertMedia: () => {
-        const doc = editor.getContainerDocument()
-        if (!doc) return
-        const input = doc.createElement("input")
-        input.type = "file"
-        input.multiple = true
-        input.accept = "image/*,video/*"
-        input.style.display = "none"
-        input.addEventListener("change", () => {
-          const files = Array.from(input.files ?? [])
-          input.remove()
-          if (files.length === 0) return
-          void editor.putExternalContent({ type: "files", files, point: editor.getViewportPageCenter() })
-        })
-        doc.body.appendChild(input)
-        input.click()
-      },
+      insertMedia: () => insertMedia(editor),
     }),
     [editor, addToast, removeToast, clearToasts, addDialog, removeDialog, clearDialogs, announce, msg],
   )

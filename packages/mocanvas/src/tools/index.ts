@@ -1,4 +1,5 @@
 import type { StateNodeConstructor } from "@mocanvas/editor"
+import { ZoomTool } from "../interaction/ZoomTool"
 import { ArrowTool } from "./ArrowTool"
 import { DrawTool } from "./DrawTool"
 import { EraserTool } from "./EraserTool"
@@ -50,7 +51,7 @@ export const defaultShapeTools: StateNodeConstructor[] = [
  * `SelectTool` is first because the editor starts in whichever tool leads this
  * list.
  */
-export const defaultTools: StateNodeConstructor[] = [SelectTool, HandTool, EraserTool, LaserTool, ...defaultShapeTools]
+export const defaultTools: StateNodeConstructor[] = [SelectTool, HandTool, EraserTool, LaserTool, ZoomTool, ...defaultShapeTools]
 
 /**
  * The `*ShapeTool` spellings.
