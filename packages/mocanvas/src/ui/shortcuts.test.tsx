@@ -69,6 +69,7 @@ function makeActionEditor(): Editor {
     zoomToFit: vi.fn(),
     zoomToSelection: vi.fn(),
     markHistoryStoppingPoint: vi.fn(),
+    isShapeOrAncestorLocked: () => false,
     getCurrentPageShapeIds: () => new Set(["shape:a"]),
     user: { getLocale: () => "en" },
   } as unknown as Editor
@@ -115,7 +116,7 @@ function keyEventFor(kbd: string): KeyboardEvent {
     key,
     code,
     // jsdom reports no platform, so the hook treats ctrl as the accelerator.
-    ctrlKey: set.has("mod"),
+    ctrlKey: set.has("mod") || set.has("control"),
     altKey: set.has("alt"),
     shiftKey: set.has("shift"),
     bubbles: true,
@@ -203,7 +204,7 @@ describe("the keyboard shortcut table", () => {
     const withTools = makeEditor()
     bind(withTools, { tools: true })
     window.dispatchEvent(keyEventFor("h"))
-    expect(withTools.setCurrentTool).toHaveBeenCalledWith("hand", undefined)
+    expect(withTools.setCurrentTool).toHaveBeenCalledWith("hand")
   })
 })
 
@@ -211,9 +212,7 @@ describe("the keyboard shortcut table", () => {
  * The same promise, for the action list.
  *
  * The Arrange and Actions menus print each action's `kbd` beside its label.
- * Thirteen of those printed a key nothing listened for — ⇧L, the ⌥ align set,
- * ⌥⇧H/V, ⇧H/V, and bare ] and [ — so this presses every binding the list
- * declares and watches the action run.
+ * Press every advertised binding and verify the corresponding action runs.
  */
 describe("the action list's shortcuts", () => {
   /**

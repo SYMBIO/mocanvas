@@ -273,8 +273,7 @@ export function Mocanvas(props: MocanvasProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [store])
 
-  // The UI tool list binds the plain-key tool switches whenever the chrome is
-  // mounted, so the hard-coded set is only wanted on a chrome-less editor.
+  // Without panels the hook binds the default tool and action lists itself.
   useKeyboardShortcuts(editor, { tools: hideUi === true })
   useExternalContent(editor, containerRef)
 

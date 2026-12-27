@@ -22,9 +22,12 @@ const APPLE = {
   opt: "⌥",
   shift: "⇧",
   ctrl: "⌃",
+  control: "⌃",
+  space: "Space",
   enter: "↵",
   backspace: "⌫",
   del: "⌦",
+  delete: "⌦",
   esc: "⎋",
   tab: "⇥",
   up: "↑",
@@ -40,9 +43,12 @@ const OTHER = {
   opt: "Alt",
   shift: "Shift",
   ctrl: "Ctrl",
+  control: "Ctrl",
+  space: "Space",
   enter: "Enter",
   backspace: "Backspace",
   del: "Delete",
+  delete: "Delete",
   esc: "Esc",
   tab: "Tab",
   up: "↑",
@@ -51,7 +57,7 @@ const OTHER = {
   right: "→",
 } as const
 
-function isApplePlatform(): boolean {
+export function isApplePlatform(): boolean {
   if (typeof navigator === "undefined") return false
   return /Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent || "")
 }
@@ -67,11 +73,13 @@ export function kbdToKeys(kbd: string, isApple = isApplePlatform()): string[] {
   const table: Record<string, string> = isApple ? APPLE : OTHER
   const first = (kbd.split(",")[0] ?? "").trim()
   if (first === "") return []
-  return first
+  const keys = first
     .split("+")
     .map((part) => part.trim())
     .filter(Boolean)
     .map((part) => table[part.toLowerCase()] ?? (part.length === 1 ? part.toUpperCase() : part))
+  if (first.endsWith("+")) keys.push("+")
+  return keys
 }
 
 /**

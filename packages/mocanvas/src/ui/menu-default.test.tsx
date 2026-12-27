@@ -454,6 +454,20 @@ describe("the page menu", () => {
 })
 
 describe("the keyboard shortcuts dialog", () => {
+  it("opens from Control+Shift+? and shows the active tool and zoom bindings", async () => {
+    renderChrome()
+    const event = new KeyboardEvent("keydown", { key: "?", code: "Slash", shiftKey: true, ctrlKey: true, cancelable: true })
+    await act(async () => {
+      window.dispatchEvent(event)
+      await import("./panel-shortcuts")
+    })
+    expect(event.defaultPrevented).toBe(true)
+    const dialog = document.querySelector('[role="dialog"]')!
+    expect(dialog.querySelector('[data-item="arrow"]')?.textContent).toBe("ArrowShiftL")
+    expect(dialog.querySelector('[data-item="zoom-to-fit"]')?.textContent).toBe("Zoom to fitShift1")
+    expect(dialog.querySelector('[data-item="zoom-in"] kbd')?.textContent).toBe("+")
+  })
+
   it("lists tools and actions rather than empty headings", async () => {
     renderChrome()
     openMainMenu()
@@ -660,7 +674,7 @@ describe("the help menu", () => {
   it("still reaches everything it used to, from the main menu", () => {
     renderChrome()
     openMainMenu()
-    expect(rows().map((el) => el.textContent?.trim())).toContain("Keyboard shortcuts")
+    expect(row("Keyboard shortcuts").querySelectorAll("kbd")).toHaveLength(3)
     // Same open menu, one row deeper — a second `openMainMenu()` would toggle
     // it shut.
     click(row("Preferences"))

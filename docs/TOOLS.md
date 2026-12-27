@@ -374,12 +374,10 @@ does:
 - An icon name the set does not have falls back to the label's first letter, so
   your tool gets a pressable, labelled button without shipping artwork into
   mocanvas. `geo-rectangle` above is a real name; `"card"` would render a `C`.
-- `kbd` is bound by the tool-shortcut hook the default UI mounts. Only plain
-  single-key bindings are handled there — anything with a `+` belongs to the
-  action shortcuts, and binding it in both places would fire it twice.
-  Comma-separated alternatives let one tool answer to several keys (`"c,k"`); the
-  first declaration of a key wins, so a later item cannot steal a key an earlier
-  one already answers to.
+- `kbd` supports plain keys and Shift+letter. Use `"shift+l"` for a shifted
+  tool or `"f,a"` for alternatives. The first declaration wins when two tools
+  share a key. Bind Command, Control or Alt combinations through actions.
+  The shortcuts dialog reads the active bindings after overrides.
 
 `label` is display text, not a string id — mocanvas ships no strings of its own,
 so localise it yourself. (`overrides.translations` and `helpers.msg` exist for

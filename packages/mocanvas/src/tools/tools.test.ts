@@ -580,14 +580,14 @@ describe("defaultShapeTools", () => {
     for (const tool of defaultShapeTools) expect(all.has(tool.id), tool.id).toBe(true)
     // The canvas tools are NOT in it: they place nothing.
     const shapeIds = new Set(defaultShapeTools.map((t) => t.id))
-    for (const id of ["select", "hand", "eraser", "laser"]) expect(shapeIds.has(id), id).toBe(false)
+    for (const id of ["select", "hand", "eraser", "laser", "zoom"]) expect(shapeIds.has(id), id).toBe(false)
   })
 
   it("names every default tool exactly once between the two lists", () => {
     const ids = defaultTools.map((t) => t.id)
     expect(new Set(ids).size).toBe(ids.length)
-    // select, hand, eraser and laser: the four that place nothing.
-    expect(ids.length).toBe(defaultShapeTools.length + 4)
+    const placing = new Set(defaultShapeTools.map((tool) => tool.id))
+    expect(ids.filter((id) => !placing.has(id)).sort()).toEqual(["eraser", "hand", "laser", "select", "zoom"])
   })
 
   it("starts the editor in select, whichever way the two lists are spread", () => {

@@ -1,16 +1,11 @@
 import { dropShapesOnFrameLike, type Editor, type ShapeId, type UnknownShape } from "@mocanvas/editor"
+import { nextFrameName } from "../interaction/frames"
 import { BaseBoxShapeTool, type BoxSize } from "./BaseBoxShapeTool"
 
 /** Size of the frame created by a click without a drag: tldraw's, twice the default props. */
 const DEFAULT_FRAME_SIZE: BoxSize = { w: 320, h: 180 }
 /** Smallest frame a drag can produce. */
 const MIN_FRAME_SIZE = 32
-
-/** `Frame 1`, `Frame 2`, ... counting the frames already on the page. */
-function nextFrameName(editor: Editor): string {
-  const count = editor.getCurrentPageShapes().filter((s) => s.type === "frame").length
-  return `Frame ${count + 1}`
-}
 
 /** Move shapes that sit entirely inside a fresh frame into it. */
 function adoptShapesInside(editor: Editor, frameId: ShapeId): void {

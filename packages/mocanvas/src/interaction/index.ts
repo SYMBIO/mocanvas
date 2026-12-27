@@ -8,7 +8,7 @@
  * all of them are exported because a custom tool or a custom menu has to be
  * able to do exactly what the built-in one does.
  */
-export { fitFrameToContent, removeFrame } from "./frames"
+export { fitFrameToContent, frameSelection, removeFrame } from "./frames"
 export { centerSelectionAroundPoint, getHitShapeOnCanvasPointerDown } from "./pointer"
 export { onDragFromToolbarToCreateShape, type OnDragFromToolbarToCreateShapesOpts } from "./toolbar-drag"
 export { registerDefaultSideEffects } from "./side-effects"

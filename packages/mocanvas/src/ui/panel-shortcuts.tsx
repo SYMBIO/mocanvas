@@ -85,13 +85,13 @@ export function useBoundActionShortcuts(): ShortcutRow[] {
 
 const GROUP_ORDER: readonly TLKeyboardShortcutGroup[] = ["Edit", "View", "Arrange", "Canvas"]
 
-/** The table's rows, in the order the sections are shown. */
+/** Group the table rows in a stable order. */
 export function groupKeyboardShortcuts(
   shortcuts: readonly TLKeyboardShortcut[] = KEYBOARD_SHORTCUTS,
 ): { group: TLKeyboardShortcutGroup; rows: ShortcutRow[] }[] {
   return GROUP_ORDER.map((group) => ({
     group,
-    rows: shortcuts.filter((s) => s.group === group).map((s) => ({ id: s.id, label: s.label, kbd: s.kbd })),
+    rows: shortcuts.filter((s) => s.group === group).map((s) => ({ id: s.id, label: s.label, kbd: s.displayKbd ?? s.kbd })),
   })).filter((section) => section.rows.length > 0)
 }
 
@@ -111,14 +111,25 @@ function Section({ title, rows }: { title: string; rows: readonly ShortcutRow[] 
 export function DefaultKeyboardShortcutsDialogContent() {
   const toolRows = useBoundToolShortcuts()
   const actionRows = useBoundActionShortcuts()
-  const sections = groupKeyboardShortcuts()
+  const readonly = useReadonly()
+  const sections = groupKeyboardShortcuts(KEYBOARD_SHORTCUTS.filter((s) => !readonly || s.readonlyOk))
+  const section = (group: TLKeyboardShortcutGroup) => (
+    <Section title={group} rows={sections.find((s) => s.group === group)?.rows ?? []} />
+  )
   return (
     <TldrawUiMenuContextProvider type="keyboard-shortcuts">
-      <Section title="Tools" rows={toolRows} />
-      {sections.map((section) => (
-        <Section key={section.group} title={section.group} rows={section.rows} />
-      ))}
-      <Section title="Actions" rows={actionRows} />
+      <div className="mocanvas-shortcut-column">
+        <Section title="Tools" rows={toolRows} />
+        {section("View")}
+      </div>
+      <div className="mocanvas-shortcut-column">
+        {section("Edit")}
+        {section("Canvas")}
+      </div>
+      <div className="mocanvas-shortcut-column">
+        {section("Arrange")}
+        <Section title="Actions" rows={actionRows} />
+      </div>
     </TldrawUiMenuContextProvider>
   )
 }

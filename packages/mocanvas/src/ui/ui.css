@@ -803,10 +803,36 @@
   min-height: 26px;
 }
 
-.mocanvas-shortcuts {
+.mocanvas-dialog-backdrop:has(.mocanvas-shortcuts) {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.mocanvas-dialog:has(.mocanvas-shortcuts) {
+  width: 940px;
+  max-width: calc(100% - 32px);
+}
+
+.mocanvas-dialog-body.mocanvas-shortcuts {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 272px), 1fr));
+  gap: 20px 32px;
+  padding: 8px 20px 20px;
+}
+
+.mocanvas-shortcut-column {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.mocanvas-shortcut-alternatives {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--mocanvas-ui-muted);
+  font-size: 11px;
 }
 
 .mocanvas-shortcut-section h3 {

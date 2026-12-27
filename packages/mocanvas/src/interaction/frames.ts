@@ -1,12 +1,41 @@
-/**
- * The two frame operations that are not "move it" or "resize it".
- *
- * Both are exported rather than living inside a menu item because both are
- * things an app scripts: laying out a board programmatically, or flattening a
- * template's frames before an export.
- */
+import { Box, createShapeId, getIndicesBetween, sortByIndex, type Editor, type ShapeId, type UnknownShape } from "@mocanvas/editor"
 
-import type { Editor, ShapeId } from "@mocanvas/editor"
+/** Measure in the common parent's space, before clipping by the old frame. */
+function siblingBounds(editor: Editor, shapes: readonly UnknownShape[]) {
+  return Box.FromPoints(shapes.flatMap((shape) => {
+    const transform = editor.getShapeLocalTransform(shape)
+    return transform.applyToPoints(editor.getShapeGeometry(shape).bounds.corners)
+  }))
+}
+
+export function nextFrameName(editor: Editor): string {
+  const count = editor.getCurrentPageShapes().filter((s) => s.type === "frame").length
+  return "Frame " + (count + 1)
+}
+
+/** Wrap just the selected siblings, preserving their paint order and page transforms. */
+export function frameSelection(editor: Editor): void | false {
+  if (!editor.hasShapeUtil("frame") || editor.getIsReadonly()) return false
+  const shapes = sortByIndex(editor.getSelectedShapes())
+  const top = shapes.at(-1)
+  if (!top || shapes.some((s) => s.parentId !== top.parentId || editor.isShapeOrAncestorLocked(s))) return false
+  const bounds = siblingBounds(editor, shapes)
+  const id = createShapeId()
+  editor.markHistoryStoppingPoint("frame selection")
+  editor.run(() => {
+    editor.createShape({
+      id,
+      type: "frame",
+      x: bounds.x,
+      y: bounds.y,
+      parentId: top.parentId,
+      index: top.index,
+      props: { w: Math.max(1, bounds.w), h: Math.max(1, bounds.h), name: nextFrameName(editor) },
+    })
+    editor.reparentShapes(shapes, id)
+    editor.select(id)
+  })
+}
 
 /** Default breathing room {@link fitFrameToContent} leaves around the content. */
 const DEFAULT_FRAME_PADDING = 32
@@ -27,37 +56,28 @@ export function fitFrameToContent(editor: Editor, id: ShapeId, opts: { padding?:
   const childIds = editor.getSortedChildIdsForParent(id)
   if (childIds.length === 0) return
 
-  const bounds = editor.getShapesPageBounds([...childIds])
-  if (!bounds) return
-
+  const children = childIds.map((childId) => editor.getShape(childId)!)
+  const bounds = siblingBounds(editor, children)
   const padding = opts.padding ?? DEFAULT_FRAME_PADDING
-  const frameTransform = editor.getShapePageTransform(id)
-  if (!frameTransform) return
-
-  // Where the frame's own origin has to move to, in its parent's space.
-  const nextPageX = bounds.minX - padding
-  const nextPageY = bounds.minY - padding
-  const dx = nextPageX - frameTransform.e
-  const dy = nextPageY - frameTransform.f
+  const dx = bounds.minX - padding
+  const dy = bounds.minY - padding
+  const origin = editor.getShapeLocalTransform(frame).applyToPoint({ x: dx, y: dy })
 
   editor.markHistoryStoppingPoint("fit frame to content")
   editor.run(() => {
     editor.updateShape({
       id,
       type: frame.type,
-      x: frame.x + dx,
-      y: frame.y + dy,
-      props: { w: bounds.w + padding * 2, h: bounds.h + padding * 2 },
+      x: origin.x,
+      y: origin.y,
+      props: { w: Math.max(1, bounds.w + padding * 2), h: Math.max(1, bounds.h + padding * 2) },
     } as never)
     // The children are positioned relative to the frame, so moving the frame
     // would drag them along; shifting them back by the same amount is what
     // keeps them where they were on the page.
     if (dx !== 0 || dy !== 0) {
       editor.updateShapes(
-        childIds.map((childId) => {
-          const child = editor.getShape(childId)!
-          return { id: childId, type: child.type, x: child.x - dx, y: child.y - dy }
-        }) as never,
+        children.map((child) => ({ id: child.id, type: child.type, x: child.x - dx, y: child.y - dy })),
       )
     }
   })
@@ -82,7 +102,14 @@ export function removeFrame(editor: Editor, ids: readonly ShapeId[]): void {
     for (const frame of frames) {
       const childIds = editor.getSortedChildIdsForParent(frame.id)
       if (childIds.length > 0) {
-        editor.reparentShapes([...childIds], frame.parentId)
+        // Release into the frame's slot. Appending would put the contents
+        // above unrelated layers that previously covered the frame.
+        const siblings = editor.getSortedChildIdsForParent(frame.parentId)
+        const above = siblings[siblings.indexOf(frame.id) + 1]
+        const ceiling = above && editor.getShape(above)?.index
+        const indices = getIndicesBetween(frame.index, ceiling, childIds.length)
+        editor.reparentShapes(childIds, frame.parentId)
+        editor.updateShapes(childIds.map((id, i) => ({ id, type: editor.getShape(id)!.type, index: indices[i]! })))
       }
     }
     editor.deleteShapes(frames.map((frame) => frame.id))

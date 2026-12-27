@@ -49,6 +49,7 @@ export const TldrawUiToolbarItem = track(function TldrawUiToolbarItem({ tool: to
       type="tool"
       isActive={isSelected}
       title={text}
+      {...(tool.kbd ? { kbd: tool.kbd } : {})}
       data-tool={tool.id}
       {...(tool.disabled ? { disabled: true } : {})}
       onClick={() => tool.onSelect("toolbar")}
@@ -71,6 +72,7 @@ export const GeoToolbarItem = track(function GeoToolbarItem({ geo, label }: { ge
       type="tool"
       isActive={current === geo}
       title={text}
+      {...(tool.kbd ? { kbd: tool.kbd } : {})}
       data-tool={geo}
       onClick={() => {
         editor.setStyleForNextShapes(GeoShapeGeoStyle, geo)
@@ -208,6 +210,7 @@ export const DEFAULT_TOOLBAR_ITEMS: readonly ReactNode[] = [
   <StarToolbarItem key="star" />,
   <LineToolbarItem key="line" />,
   <FrameToolbarItem key="frame" />,
+  <TldrawUiToolbarItem key="zoom" tool="zoom" />,
   <AssetToolbarItem key="asset" />,
 ]
 

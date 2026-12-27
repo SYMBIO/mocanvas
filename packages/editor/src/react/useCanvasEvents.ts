@@ -224,6 +224,7 @@ export function useCanvasEvents(editor: Editor) {
       },
       onKeyDown(e: KeyboardEvent) {
         if (isHandled(e) || isEditableTarget(e.target)) return
+        if (e.isComposing || e.defaultPrevented) return
         editor.dispatch({ type: "keyboard", name: e.repeat ? "key_repeat" : "key_down", key: e.key, code: e.code, ...modifiers(e) })
       },
       onKeyUp(e: KeyboardEvent) {
@@ -236,6 +237,7 @@ export function useCanvasEvents(editor: Editor) {
 
 function isEditableTarget(t: EventTarget | null): boolean {
   if (!(t instanceof HTMLElement)) return false
+  if (t.closest('[role="dialog"],[role="menu"],[role="toolbar"],[role="textbox"],button,a[href]')) return true
   const tag = t.tagName
   return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || t.isContentEditable
 }

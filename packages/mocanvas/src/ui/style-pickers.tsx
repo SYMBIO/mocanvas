@@ -470,15 +470,14 @@ export function StylePanelArrowheadPicker() {
 }
 
 /** How many steps the opacity slider has. */
-const OPACITY_STEPS = 4
-const OPACITY_VALUES = [0.1, 0.25, 0.5, 0.75, 1] as const
+const OPACITY_STEPS = 100
 
 /**
  * Shape opacity.
  *
  * Not a style prop — opacity lives on the shape record — so this reads and
- * writes the selection directly. Stepped rather than continuous, so a value
- * chosen on one shape can be matched exactly on another.
+ * writes the selection directly. One step per percentage point keeps the
+ * slider in sync with two-digit keyboard input.
  */
 export const StylePanelOpacityPicker = track(function StylePanelOpacityPicker() {
   const editor = useEditor()
@@ -486,18 +485,18 @@ export const StylePanelOpacityPicker = track(function StylePanelOpacityPicker() 
   if (shapes.length === 0) return null
   const first = shapes[0]!.opacity
   const mixed = shapes.some((shape) => shape.opacity !== first)
-  const index = OPACITY_VALUES.findIndex((value) => Math.abs(value - first) < 0.001)
+  const percentage = Math.round(first * OPACITY_STEPS)
   return (
     <div className="mocanvas-style-row">
-      <StylePanelSubheading mixed={mixed} aside={<span>{Math.round(first * 100)}%</span>}>
+      <StylePanelSubheading mixed={mixed} aside={<span>{percentage}%</span>}>
         Opacity
       </StylePanelSubheading>
       <TldrawUiSlider
-        value={mixed ? null : index < 0 ? OPACITY_STEPS : index}
+        value={mixed ? null : percentage}
         steps={OPACITY_STEPS}
         label="Opacity"
         onHistoryMark={(id) => editor.markHistoryStoppingPoint(id)}
-        onValueChange={(value) => editor.setOpacityForSelectedShapes(OPACITY_VALUES[value] ?? 1)}
+        onValueChange={(value) => editor.setOpacityForSelectedShapes(value / OPACITY_STEPS)}
       />
     </div>
   )

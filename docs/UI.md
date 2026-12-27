@@ -193,6 +193,46 @@ Render one with `<Icon name="select" size={20} />`. `size` sets the SVG's
 attributes; buttons additionally take their icon size from `--mocanvas-ui-icon`,
 so inline marks like the "mixed" badge keep the size they ask for.
 
+## Keyboard shortcuts
+
+Press `Ctrl+Shift+?` on macOS, Windows or Linux to open **Keyboard shortcuts**
+in the default UI. The dialog reflects the current tool and action lists, host
+overrides and read-only state. It is also available from the main menu.
+
+The defaults follow Figma Design for common [tools](https://help.figma.com/hc/en-us/articles/360040450133-Shape-tools),
+[frames](https://help.figma.com/hc/en-us/articles/360041539473-Frames-in-Figma-Design),
+[selection](https://help.figma.com/hc/en-us/articles/360040449873-Select-layers-and-objects)
+and [zoom](https://help.figma.com/hc/en-us/articles/360041065034-Adjust-your-zoom-and-view-options).
+Use Command for `Mod` on macOS and Control on Windows or Linux. On Mac keyboards
+`Alt` is Option.
+
+| Task | Keys |
+| --- | --- |
+| Select, hand, rectangle, ellipse, text, line | `V`, `H`, `R`, `O`, `T`, `L` |
+| Frame, arrow, pencil | `F` or `A`, `Shift+L`, `Shift+P` |
+| Pan or zoom temporarily | Hold Space to drag, hold `Z` to click or drag a zoom box. Alt-click zooms out. |
+| Reset zoom, fit all, fit selection | `Shift+0`, `Shift+1`, `Shift+2` |
+| Next or previous sibling | `Tab`, `Shift+Tab` with a single layer selected |
+| Enter a container or edit a label, select parent | `Enter`, `Shift+Enter` |
+| Invert selection within a parent | `Mod+Shift+A` |
+| Group, frame selection, ungroup or remove frame | `Mod+G`, `Mod+Alt+G`, `Mod+Shift+G` |
+| Fit frame to content, lock or unlock | `Mod+Alt+Shift+R`, `Mod+Shift+L` |
+| Move one layer down or up | `Mod+[`, `Mod+]` |
+| Send to back or bring to front | `[`, `]` or add Command+Option on macOS and Ctrl+Shift on Windows |
+| Align left, horizontal center, right | `Alt+A`, `Alt+H`, `Alt+D` |
+| Align top, vertical center, bottom | `Alt+W`, `Alt+V`, `Alt+S` |
+| Copy and paste supported styles and opacity within this editor | `Mod+Alt+C`, `Mod+Alt+V` |
+| Copy a 2× PNG, place images or video | `Mod+Shift+C`, `Mod+Shift+K` |
+| Set opacity | `5` sets 50%, `0` sets 100%, `00` sets 0%. Type two digits within 600 ms for an exact percentage. |
+| Show or hide the UI | `Mod+\` |
+
+The previous zoom bindings (`Mod+0/1/2`) and drawing keys (`D`, `P`, `B`) still
+work. The keyboard handler leaves text input, composition and dialog events to
+the active control. PNG copy needs clipboard write access. Placement uses the
+editor's registered external file handler. The pack command uses mocanvas's
+own packing algorithm. Figma-specific features such as Auto Layout and
+components have no corresponding action here.
+
 ## Overriding the UI
 
 ### Turn it off
@@ -293,7 +333,7 @@ is capped at 42% of the height.
 ### Statistics chip — bottom right
 
 Shape counts, drawn versus culled, and milliseconds per frame. Toggled with
-`⌥D`, or with the `showStats` prop. It moves above the zoom bar below 560px.
+`Mod+Alt+D`, or with the `showStats` prop. It moves above the zoom bar below 560px.
 
 ### Tooltip and popover
 
